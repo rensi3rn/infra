@@ -1,0 +1,14 @@
+{
+  "name": "hello-localstack",
+  "private": true,
+  "scripts": {
+    "deploy": "serverless deploy --stage dev",
+    "remove": "serverless remove --stage dev",
+    "invoke": "serverless invoke --stage dev -f hello -d '{\"name\":\"Rensi\"}'",
+    "info": "serverless info --stage dev --verbose"
+  },
+  "devDependencies": {
+    "serverless": "^3.38.0",
+    "serverless-localstack": "^1.2.0"
+  }
+}

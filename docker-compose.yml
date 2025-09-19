@@ -1,0 +1,56 @@
+version: "3.8"
+
+services:
+  localstack:
+    image: localstack/localstack:latest
+    container_name: localstack
+    ports:
+      - "4566:4566"              # unified edge port
+      - "4510-4559:4510-4559"
+    environment:
+      # Solo servicios soportados por Community en este flujo
+      - SERVICES=apigateway,lambda,iam,logs,cloudwatch,s3,sqs,sts,ec2,cloudformation
+      - DEBUG=1
+      - AWS_DEFAULT_REGION=us-east-1
+      - LAMBDA_EXECUTOR=docker
+      # Muy importante para que otros contenedores puedan usar los endpoints
+      - HOSTNAME_EXTERNAL=localstack
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:4566/_localstack/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  terraform:
+    image: hashicorp/terraform:1.9
+    container_name: terraform-cli
+    working_dir: /work
+    volumes:
+      - ./terraform:/work
+      - ./.tfcache:/root/.terraform.d   # cache de providers (portable)
+    environment:
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - AWS_DEFAULT_REGION=us-east-1
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  # útil para otros flows si lo necesitas
+
+  sls:
+    image: node:20-alpine
+    container_name: serverless-dev
+    working_dir: /app
+    volumes:
+      - ./serverless:/app
+    environment:
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - AWS_DEFAULT_REGION=us-east-1
+      - SLS_TELEMETRY_DISABLED=1
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  # no imprescindible aquí
+    depends_on:
+      localstack:
+        condition: service_healthy

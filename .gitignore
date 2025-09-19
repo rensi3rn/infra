@@ -1,0 +1,72 @@
+# =====================
+# OS / Editor cruft
+# =====================
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+*.code-workspace
+
+# =====================
+# Environment files
+# =====================
+.env
+.env.*
+
+# =====================
+# Logs / tmp
+# =====================
+logs/
+*.log
+tmp/
+temp/
+*.tmp
+
+# =====================
+# Node (por si la Lambda usa npm/yarn)
+# =====================
+node_modules/
+npm-debug.log*
+yarn-error.log*
+# (Recomendado: sí commitear package-lock.json / yarn.lock)
+
+# =====================
+# Terraform
+# =====================
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Cache local de plugins (mapeado en docker-compose)
+.tfcache/
+
+# (Importante) No ignores el lockfile para mantener versiones de providers consistentes
+# !.terraform.lock.hcl
+
+# =====================
+# Artefactos generados
+# =====================
+# Zip generado por data.archive_file (Lambda)
+terraform/lambda.zip
+
+# Directorios de build genéricos
+dist/
+build/
+
+# =====================
+# LocalStack (si mapeas datos locales)
+# =====================
+localstack_volume/
+.localstack/

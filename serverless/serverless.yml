@@ -1,0 +1,28 @@
+service: hello-localstack
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  region: us-east-1
+  stage: dev
+  endpointType: REGIONAL
+
+plugins:
+  - serverless-localstack
+
+custom:
+  localstack:
+    stages: [dev]
+    host: localstack
+    edgePort: 4566
+    autostart: false
+
+functions:
+  hello:
+    handler: handler.hello
+    events:
+      - http:       # REST API v1 (NO httpApi)
+          path: hello
+          method: get
+          cors: true
